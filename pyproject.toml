@@ -1,6 +1,6 @@
 [project]
 name = "whenever-sqlalchemy"
-version = "0.1.0"
+version = "0.2.0"
 authors = [
     {name = "Arie Bovenberg", email = "a.c.bovenberg@gmail.com"},
 ]
@@ -10,17 +10,17 @@ maintainers = [
 readme = "README.md"
 license = "MIT"
 description = "SQLAlchemy column types for the whenever datetime library"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Python :: Implementation :: PyPy",
     "Typing :: Typed",
@@ -28,43 +28,44 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = [
-    "whenever>=0.10.0",
-    "sqlalchemy>=1.4",
+    "whenever>=0.11.0",
+    "sqlalchemy>=2.0",
 ]
 keywords = ["whenever", "sqlalchemy", "datetime", "date", "time", "orm"]
 
 [project.urls]
 Repository = "https://github.com/ariebovenberg/whenever-sqlalchemy"
 Issues = "https://github.com/ariebovenberg/whenever-sqlalchemy/issues"
-Changelog = "https://github.com/ariebovenberg/whenever/blob/main/whenever-sqlalchemy/CHANGELOG.md"
+Changelog = "https://github.com/ariebovenberg/whenever-sqlalchemy/blob/main/CHANGELOG.md"
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
-    "pytest>=7,<9",
-    "pytest-cov>=7,<8",
-    "black>=25,<26",
-    "isort>=6,<7",
-    "flake8>=6,<8",
-    "mypy>=1.19,<1.20",
-    "build",
-    "twine>=6.2.0",
+    "pytest>=9.2,<10",
+    "pytest-cov>=7.1,<8",
+    "psycopg[binary]>=3.3,<4",
+    "ruff>=0.17.6,<0.18",
+    "mypy>=2.4,<2.5",
+    "build>=1.6",
+    "twine>=7",
 ]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [build-system]
-requires = ["setuptools>=61", "wheel"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
-[tool.black]
+[tool.ruff]
 line-length = 79
-include = '\.pyi?$'
+src = ["src"]
 
-[tool.isort]
-profile = 'black'
-line_length = 79
-combine_as_imports = true
+[tool.ruff.lint]
+# pycodestyle errors and warnings, pyflakes, and isort
+select = ["E", "W", "F", "I"]
+
+[tool.ruff.lint.isort]
+combine-as-imports = true
 
 [tool.mypy]
 warn_unused_ignores = true
@@ -73,5 +74,5 @@ disallow_untyped_defs = true
 
 [[tool.mypy.overrides]]
 module = ["tests.*"]
-disable_error_code = ["no-untyped-def"]
+disable_error_code = ["no-untyped-def", "no-untyped-call"]
 check_untyped_defs = false
