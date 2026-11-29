@@ -6,6 +6,7 @@ on:
       - main
   pull_request:
   workflow_dispatch:
+  workflow_call:
 
 jobs:
   test:
@@ -14,37 +15,82 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install dependencies
         run: |
           python -m pip install -U pip
-          pip install -e .[dev]
+          pip install -e . --group dev
       - name: Run tests
         run: pytest tests/
+
+  test-minimum-versions:
+    name: Test on minimum dependency versions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install -U pip
+          pip install -e . --group dev "sqlalchemy==2.0.0" "whenever==0.11.0"
+      - name: Run tests
+        run: pytest tests/
+
+  test-postgres:
+    name: Test on PostgreSQL
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:19
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      WHENEVER_SQLALCHEMY_POSTGRES_URL: "postgresql+psycopg://postgres:postgres@localhost:5432/postgres"
+      # A session time zone other than UTC catches conversions that
+      # assume UTC.
+      PGTZ: America/New_York
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+      - name: Install dependencies
+        run: |
+          python -m pip install -U pip
+          pip install -e . --group dev
+      - name: Run tests
+        run: pytest tests/ -rs
 
   lint:
     name: Lint & format
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.14"
+          python-version: "3.15"
       - name: Install dependencies
         run: |
           python -m pip install -U pip
-          pip install .[dev]
+          pip install . --group dev
       - name: Check formatting
-        run: |
-          black --check src/ tests/
-          isort --check src/ tests/
+        run: ruff format --check src/ tests/
       - name: Lint
-        run: flake8 src/ tests/
+        run: ruff check src/ tests/
       - name: Type check
         run: mypy src/ tests/
       - name: Check dist

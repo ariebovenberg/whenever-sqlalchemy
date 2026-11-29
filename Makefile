@@ -1,7 +1,7 @@
 .PHONY: init
 init:
-	pip install -U setuptools build
-	pip install -e ".[dev]"
+	pip install -U pip
+	pip install -e . --group dev
 
 .PHONY: test
 test:
@@ -14,8 +14,8 @@ cov:
 
 .PHONY: format
 format:
-	black src/ tests/
-	isort src/ tests/
+	ruff check --fix src/ tests/
+	ruff format src/ tests/
 
 .PHONY: typecheck
 typecheck:
@@ -23,12 +23,11 @@ typecheck:
 
 .PHONY: lint
 lint:
-	flake8 src/ tests/
+	ruff check src/ tests/
 
 .PHONY: ci-lint
 ci-lint: lint typecheck
-	black --check src/ tests/
-	isort --check src/ tests/
+	ruff format --check src/ tests/
 	python -m build --sdist
 	twine check dist/*
 
